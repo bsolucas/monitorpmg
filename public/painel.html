@@ -31,12 +31,17 @@
   <main class="container">
     <p id="aviso" class="banner" hidden></p>
 
+    <details class="acc" id="principais" data-k="principais" open>
+      <summary><span class="t">Principais</span><span class="res" id="pri-res"></span></summary>
+      <div class="corpo"><div id="pri-body"></div></div>
+    </details>
+
     <section class="hero card" id="hero" aria-live="polite"></section>
 
-    <section class="bloco">
-      <h2>Unidades com problema <span class="cont" id="prob-n"></span></h2>
-      <div id="prob" class="lista-cards"></div>
-    </section>
+    <details class="acc" id="problemas" data-k="problemas" open>
+      <summary><span class="t">Unidades com problema <span class="cont" id="prob-n"></span></span></summary>
+      <div class="corpo"><div id="prob" class="lista-cards"></div></div>
+    </details>
 
     <details class="acc" id="todas" data-k="todas">
       <summary><span class="t">Todas as unidades</span><span class="res" id="todas-res"></span></summary>

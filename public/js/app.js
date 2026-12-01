@@ -84,6 +84,19 @@ function render() {
       <span class="r-t"><b>${esc(v.nome)}</b>${v.estado === 'fora' ? `<small>${v.desligada ? 'desligada' : 'sem resposta'}${v.host ? ' · ' + esc(v.host) : ''}</small>` : v.host ? `<small>VMware · ${esc(v.host)}</small>` : ''}</span>
       <span class="barras">${v.estado === 'fora' ? '' : barra('CPU', v.cpu) + barra('RAM', v.ram) + barra('Disco', v.disco)}</span></li>`).join('')}</ul>`;
 
+  const ss = d.sistemas;
+  // ---- principais (SRVWDC01, SRVWDC02 e Zimbra) sempre no topo
+  const PRI = [[/^SRVWDC0?1\b/i, 'vm'], [/^SRVWDC0?2\b/i, 'vm'], [/zimbra/i, 'sis']];
+  const pri = PRI.map(([re, t]) => (t === 'vm' ? sv : ss).find(x => re.test(x.nome))).filter(Boolean);
+  const prOk = pri.filter(x => x.estado === 'ok').length, prFora = pri.filter(x => x.estado === 'fora').length;
+  $('#principais').hidden = !pri.length;
+  $('#pri-res').innerHTML = mini(prOk, 'ok', 'no ar') + (pri.length - prOk - prFora ? mini(pri.length - prOk - prFora, 'parcial', 'alerta') : '') + mini(prFora, 'fora', 'fora');
+  $('#pri-body').innerHTML = `<ul class="rows">${pri.map(v => `
+    <li class="${v.estado}"><i class="dot ${v.estado}"></i>
+      <span class="r-t"><b>${esc(v.nome)}</b>${v.detalhe ? `<small>${esc(v.detalhe)}</small>` : v.host ? `<small>VMware · ${esc(v.host)}</small>` : ''}</span>
+      ${'cpu' in v || 'ram' in v ? `<span class="barras">${v.estado === 'fora' ? '' : barra('CPU', v.cpu) + barra('RAM', v.ram) + barra('Disco', v.disco)}</span>`
+        : `<span class="tag ${v.estado}">${ESTADO[v.estado]}</span>`}</li>`).join('')}</ul>`;
+
   // ---- hosts ESXi (temperaturas)
   const ex = d.esxi || [];
   $('#esxi').hidden = !ex.length;
@@ -101,7 +114,7 @@ function render() {
   $('#esxi-body').querySelectorAll('details.sub').forEach(el => el.addEventListener('toggle', () => esxiAberto[el.open ? 'add' : 'delete'](el.dataset.h)));
 
   // ---- sistemas
-  const ss = d.sistemas, sProb = ss.filter(s => s.estado !== 'ok').length;
+  const sProb = ss.filter(s => s.estado !== 'ok').length;
   $('#sis-res').innerHTML = mini(ss.length - sProb, 'ok', 'ok') + (sProb ? mini(sProb, 'parcial', 'com problema') : '');
   $('#sis-body').innerHTML = `<ul class="rows">${ss.map(s => `
     <li class="${s.estado}"><i class="dot ${s.estado}"></i>
@@ -146,7 +159,7 @@ const lido = k => { try { return localStorage.getItem('painel.' + k); } catch (e
 const grava = (k, v) => { try { localStorage.setItem('painel.' + k, v); } catch (e) {} };
 document.querySelectorAll('details.acc').forEach(el => {
   const v = lido(el.dataset.k);
-  el.open = v === null ? (el.id === 'todas' && innerWidth >= 820) : v === '1';
+  el.open = v === null ? (el.id === 'todas' ? innerWidth >= 820 : ['principais', 'problemas'].includes(el.id)) : v === '1';
   el.addEventListener('toggle', () => grava(el.dataset.k, el.open ? '1' : '0'));
 });
 

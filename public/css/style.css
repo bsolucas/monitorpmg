@@ -164,3 +164,7 @@ details.sub .rows{margin:0;padding:4px 12px}
 .grau{font-variant-numeric:tabular-nums}
 
 .sub-t{margin:10px 12px 0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+
+#principais{margin:0 0 14px}
+#principais .rows,#problemas .corpo{padding:0}
+#problemas .corpo{padding:14px}
