@@ -86,7 +86,7 @@ function render() {
 
   const ss = d.sistemas;
   // ---- principais (SRVWDC01, SRVWDC02 e Zimbra) sempre no topo
-  const PRI = [[/^SRVWDC0?1\b/i, 'vm'], [/^SRVWDC0?2\b/i, 'vm'], [/zimbra/i, 'sis']];
+  const PRI = [[/^SRVWDC0?1\b/i, 'vm'], [/^SRVWDC0?2\b/i, 'vm'], [/^SRVMAIL0?1\b/i, 'vm'], [/zimbra/i, 'sis']];
   const pri = PRI.map(([re, t]) => (t === 'vm' ? sv : ss).find(x => re.test(x.nome))).filter(Boolean);
   const prOk = pri.filter(x => x.estado === 'ok').length, prFora = pri.filter(x => x.estado === 'fora').length;
   $('#principais').hidden = !pri.length;
