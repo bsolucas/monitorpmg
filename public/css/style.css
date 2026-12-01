@@ -168,3 +168,10 @@ details.sub .rows{margin:0;padding:4px 12px}
 #principais{margin:0 0 14px}
 #principais .rows,#problemas .corpo{padding:0}
 #problemas .corpo{padding:14px}
+
+.svcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.svc{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.svc.fora{background:color-mix(in srgb,var(--fora) 16%,transparent);color:var(--fora)}
+.ver-mais{display:inline-block;margin-top:12px;text-decoration:none}
+a.btn{text-decoration:none;display:inline-block}
+.rows .svc{margin:0}

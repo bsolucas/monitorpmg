@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0f1f">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Serviços · Monitoramento Prefeitura</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Monitoramento">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand sm">
+      <img src="icons/icon.svg" alt="" width="30" height="30">
+      <strong>Monitoramento Prefeitura</strong>
+    </div>
+    <div class="top-right">
+      <a class="btn ghost" href="painel.html">← Painel</a>
+      <span id="atualizado" class="pill">carregando…</span>
+      <button id="sair" class="btn ghost" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <p id="aviso" class="banner" hidden></p>
+    <h2 class="sep" style="margin-top:6px">Serviços dos servidores principais</h2>
+    <p class="muted" style="margin:6px 0 4px">Testes de porta feitos direto da rede interna, a cada 1 min. Verde = respondeu; vermelho = sem resposta.</p>
+    <div id="srvs" class="lista-cards"></div>
+    <footer class="foot">Atualização automática a cada 60 s</footer>
+  </main>
+
+  <script src="js/pwa.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/servicos.js"></script>
+</body>
+</html>

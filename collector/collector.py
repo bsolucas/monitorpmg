@@ -7,7 +7,7 @@ Config por variáveis de ambiente:
   INGEST_TOKEN                  token de envio (só com --post)
 O JSON leva apenas nomes e estados: nunca IPs, MACs ou credenciais.
 """
-import argparse, collections, datetime as dt, difflib, json, os, re, subprocess, sys, unicodedata, urllib.request
+import argparse, collections, concurrent.futures, socket, time, datetime as dt, difflib, json, os, re, subprocess, sys, unicodedata, urllib.request
 
 G_MIKROTIK, G_SERVIDORES = '22', '38'
 G_EQUIP = {'switches': '44', 'aps': '45', 'ubiquiti': '46'}
@@ -129,6 +129,41 @@ def coletar(url, user, pw):
             'vms': servidores, 'esxi': esxi(), 'sistemas': sistemas, 'unidades': lista_un, 'rede': totais}
 
 
+# Testes de porta feitos direto do coletor (rede interna), sem depender do Zabbix.
+# Servidor -> [(rótulo, porta TCP)]. O JSON leva só nome/rótulo/porta/estado: nunca IP.
+PORTAS = {
+    'SRVWDC01': [('DNS', 53), ('Kerberos', 88), ('LDAP', 389)],
+    'SRVWDC02': [('DNS', 53), ('Kerberos', 88), ('LDAP', 389)],
+    'SRVMAIL01': [('SMTP', 25), ('Webmail HTTPS', 443), ('IMAPS', 993)],
+}
+
+
+def portas():
+    """Testa as portas de PORTAS. O nome do servidor é resolvido pelo DNS da rede interna;
+    se precisar, force o endereço em PORTAS_IPS="SRVWDC01=10.0.0.1,SRVMAIL01=10.0.0.2" (fica só no ambiente)."""
+    forcado = dict(x.split('=', 1) for x in os.environ.get('PORTAS_IPS', '').split(',') if '=' in x)
+    sufixo = os.environ.get('PORTAS_SUFIXO', '')  # ex.: .guaiba.local
+
+    def testa(host, ip, rot, porta):
+        t = time.monotonic()
+        try:
+            socket.create_connection((ip, porta), timeout=3).close()
+            return {'nome': rot, 'porta': porta, 'estado': 'ok', 'ms': round((time.monotonic() - t) * 1000)}
+        except OSError:
+            return {'nome': rot, 'porta': porta, 'estado': 'fora'}
+
+    res, tarefas = {}, []
+    with concurrent.futures.ThreadPoolExecutor(8) as ex:
+        for host, lista in PORTAS.items():
+            try:
+                ip = forcado.get(host) or socket.gethostbyname(host + sufixo)
+            except OSError:
+                print(f'portas: {host} nao resolve no DNS (ignorado)', file=sys.stderr)
+                continue
+            res[host] = [ex.submit(testa, host, ip, r, p) for r, p in lista]
+    return {h: [f.result() for f in fs] for h, fs in res.items()}
+
+
 def esxi():
     """Hosts ESXi e temperaturas dos sensores, via govc (GOVC_URL/GOVC_USERNAME/GOVC_PASSWORD/GOVC_INSECURE).
     Sem govc ou sem acesso ao vCenter devolve lista vazia (o resto do painel continua)."""
@@ -220,6 +255,7 @@ def main():
     a = ap.parse_args()
     d = coletar(os.environ['ZBX_URL'], os.environ['ZBX_USER'], os.environ['ZBX_PASS'])
     mesclar_vms(d)
+    d['portas'] = portas()
     txt = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
     if a.out:
         open(a.out, 'w').write(txt)

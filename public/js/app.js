@@ -87,7 +87,8 @@ function render() {
   const ss = d.sistemas;
   // ---- principais (SRVWDC01, SRVWDC02 e Zimbra) sempre no topo
   const PRI = [[/^SRVWDC0?1\b/i, 'vm'], [/^SRVWDC0?2\b/i, 'vm'], [/^SRVMAIL0?1\b/i, 'vm'], [/zimbra/i, 'sis']];
-  const pri = PRI.map(([re, t]) => (t === 'vm' ? sv : ss).find(x => re.test(x.nome))).filter(Boolean);
+  const pri = PRI.map(([re, t]) => (t === 'vm' ? sv : ss).find(x => re.test(x.nome))).filter(Boolean)
+    .map(v => v.estado === 'ok' && ((d.portas || {})[String(v.nome).toUpperCase()] || []).some(p => p.estado === 'fora') ? { ...v, estado: 'parcial' } : v);
   const prOk = pri.filter(x => x.estado === 'ok').length, prFora = pri.filter(x => x.estado === 'fora').length;
   $('#principais').hidden = !pri.length;
   $('#pri-res').innerHTML = mini(prOk, 'ok', 'no ar') + (pri.length - prOk - prFora ? mini(pri.length - prOk - prFora, 'parcial', 'alerta') : '') + mini(prFora, 'fora', 'fora');
@@ -95,7 +96,8 @@ function render() {
     <li class="${v.estado}"><i class="dot ${v.estado}"></i>
       <span class="r-t"><b>${esc(v.nome)}</b>${v.detalhe ? `<small>${esc(v.detalhe)}</small>` : v.host ? `<small>VMware · ${esc(v.host)}</small>` : ''}</span>
       ${'cpu' in v || 'ram' in v ? `<span class="barras">${v.estado === 'fora' ? '' : barra('CPU', v.cpu) + barra('RAM', v.ram) + barra('Disco', v.disco)}</span>`
-        : `<span class="tag ${v.estado}">${ESTADO[v.estado]}</span>`}</li>`).join('')}</ul>`;
+        : `<span class="tag ${v.estado}">${ESTADO[v.estado]}</span>`}</li>`).join('')}</ul>
+    <a class="btn ghost ver-mais" href="servicos.html">Ver serviços (DNS, LDAP, e-mail…) →</a>`;
 
   // ---- hosts ESXi (temperaturas)
   const ex = d.esxi || [];

@@ -548,5 +548,66 @@
     }
    ]
   }
- ]
+ ],
+ "portas": {
+  "SRVWDC01": [
+   {
+    "nome": "DNS",
+    "porta": 53,
+    "estado": "ok",
+    "ms": 2
+   },
+   {
+    "nome": "Kerberos",
+    "porta": 88,
+    "estado": "ok",
+    "ms": 3
+   },
+   {
+    "nome": "LDAP",
+    "porta": 389,
+    "estado": "ok",
+    "ms": 2
+   }
+  ],
+  "SRVWDC02": [
+   {
+    "nome": "DNS",
+    "porta": 53,
+    "estado": "ok",
+    "ms": 3
+   },
+   {
+    "nome": "Kerberos",
+    "porta": 88,
+    "estado": "fora"
+   },
+   {
+    "nome": "LDAP",
+    "porta": 389,
+    "estado": "ok",
+    "ms": 4
+   }
+  ],
+  "SRVMAIL01": [
+   {
+    "nome": "SMTP",
+    "porta": 25,
+    "estado": "ok",
+    "ms": 9
+   },
+   {
+    "nome": "Webmail HTTPS",
+    "porta": 443,
+    "estado": "ok",
+    "ms": 14
+   },
+   {
+    "nome": "IMAPS",
+    "porta": 993,
+    "estado": "ok",
+    "ms": 11
+   }
+  ]
+ }
 }
