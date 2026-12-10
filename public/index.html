@@ -23,7 +23,7 @@
         <div><h1>Monitoramento Prefeitura</h1><p>Guaíba · Tecnologia da Informação</p></div>
       </div>
       <label>Usuário<input id="user" name="username" autocomplete="username" required autofocus></label>
-      <label>Senha<input id="pass" name="password" type="password" autocomplete="current-password" required></label>
+      <label>Senha<span class="senha-box"><input id="pass" name="password" type="password" autocomplete="current-password" required><button type="button" id="ver" class="ver-senha" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button></span></label>
       <label class="manter"><input id="manter" type="checkbox" checked> Manter conectado</label>
       <p id="erro" class="erro" role="alert" hidden>Usuário ou senha inválidos.</p>
       <button type="submit" class="btn">Entrar</button>
@@ -35,6 +35,13 @@
   <script>
     // sessão ainda válida: vai direto para o painel
     fetch('/api/status', { cache: 'no-store' }).then(r => { if (r.ok) location.replace('painel.html'); }).catch(() => {});
+    ver.addEventListener('click', () => {
+      const ve = pass.type === 'password';
+      pass.type = ve ? 'text' : 'password';
+      ver.setAttribute('aria-pressed', ve);
+      ver.title = ve ? 'Ocultar senha' : 'Mostrar senha';
+      ver.setAttribute('aria-label', ver.title);
+    });
     document.getElementById('login').addEventListener('submit', async e => {
       e.preventDefault();
       const b = e.submitter; b.disabled = true;

@@ -178,3 +178,8 @@ a.btn{text-decoration:none;display:inline-block}
 
 .login-card label.manter{display:flex;align-items:center;gap:8px;cursor:pointer}
 .login-card label.manter input{width:16px;height:16px;margin:0}
+.senha-box{display:flex;position:relative}
+.login-card .senha-box input{flex:1;min-width:0;padding-right:46px}
+.ver-senha{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:34px;display:grid;place-items:center;background:none;border:0;color:var(--muted);cursor:pointer}
+.ver-senha .risco{display:none}
+.ver-senha[aria-pressed="true"] .risco{display:block}
