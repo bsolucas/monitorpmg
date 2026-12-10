@@ -175,3 +175,6 @@ details.sub .rows{margin:0;padding:4px 12px}
 .ver-mais{display:inline-block;margin-top:12px;text-decoration:none}
 a.btn{text-decoration:none;display:inline-block}
 .rows .svc{margin:0}
+
+.login-card label.manter{display:flex;align-items:center;gap:8px;cursor:pointer}
+.login-card label.manter input{width:16px;height:16px;margin:0}

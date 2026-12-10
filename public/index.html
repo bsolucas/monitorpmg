@@ -24,6 +24,7 @@
       </div>
       <label>Usuário<input id="user" name="username" autocomplete="username" required autofocus></label>
       <label>Senha<input id="pass" name="password" type="password" autocomplete="current-password" required></label>
+      <label class="manter"><input id="manter" type="checkbox" checked> Manter conectado</label>
       <p id="erro" class="erro" role="alert" hidden>Usuário ou senha inválidos.</p>
       <button type="submit" class="btn">Entrar</button>
       <button type="button" class="btn ghost instalar" data-instalar hidden>Instalar app</button>
@@ -32,10 +33,12 @@
   <script src="js/pwa.js"></script>
   <script src="js/auth.js"></script>
   <script>
+    // sessão ainda válida: vai direto para o painel
+    fetch('/api/status', { cache: 'no-store' }).then(r => { if (r.ok) location.replace('painel.html'); }).catch(() => {});
     document.getElementById('login').addEventListener('submit', async e => {
       e.preventDefault();
       const b = e.submitter; b.disabled = true;
-      if (await Auth.entrar(user.value.trim(), pass.value)) location.replace('painel.html');
+      if (await Auth.entrar(user.value.trim(), pass.value, manter.checked)) location.replace('painel.html');
       else { document.getElementById('erro').hidden = false; b.disabled = false; }
     });
   </script>
